@@ -1,0 +1,43 @@
+
+name: نشر تطبيق Cyber Pro DZ
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: تحميل المشروع
+        uses: actions/checkout@v4
+
+      - name: تجهيز GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: استخراج التطبيق
+        run: |
+          mkdir -p public
+          unzip -o CyberProDZ_2.0.0_release_candidate.zip -d public
+
+      - name: رفع ملفات التطبيق
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: نشر التطبيق
+        uses: actions/deploy-pages@v4
