@@ -1,4 +1,3 @@
-
 name: نشر تطبيق Cyber Pro DZ
 
 on:
@@ -28,6 +27,8 @@ jobs:
 
       - name: تجهيز GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: استخراج التطبيق
         run: |
