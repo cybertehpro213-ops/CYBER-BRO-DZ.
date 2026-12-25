@@ -30,10 +30,13 @@ jobs:
         with:
           enablement: true
 
-      - name: استخراج التطبيق
+      - name: استخراج أحدث حزمة محسّنة
         run: |
+          set -euo pipefail
           mkdir -p public
-          unzip -o CyberProDZ_2.0.0_release_candidate.zip -d public
+          unzip -o CyberProDZ_2.1.5_PUBLIC_SERVICES_EXPANDED_REVIEW.zip -d public
+          test -f public/index.html
+          echo "Deployment source: CyberProDZ 2.1.5"
 
       - name: رفع ملفات التطبيق
         uses: actions/upload-pages-artifact@v3
