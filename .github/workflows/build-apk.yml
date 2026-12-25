@@ -61,11 +61,13 @@ jobs:
           EOF
           npm install
           npx cap add android
-          python3 -m pip install --quiet pillow
+          python3 -m pip install --quiet pillow cairosvg
           python3 - <<'PY'
+          import cairosvg
           from PIL import Image
           from pathlib import Path
-          source = Image.open("android-assets/cyber-pro-dz-icon.png").convert("RGBA")
+          cairosvg.svg2png(url="assets/cyber-pro-dz-shield.svg", write_to="/tmp/cyber-pro-dz-icon.png", output_width=512, output_height=512)
+          source = Image.open("/tmp/cyber-pro-dz-icon.png").convert("RGBA")
           res = Path("android/app/src/main/res")
           names = ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png")
           for folder in res.glob("mipmap-*"):
