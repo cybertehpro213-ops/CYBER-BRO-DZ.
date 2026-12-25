@@ -24,6 +24,11 @@ jobs:
       - name: تحميل المشروع
         uses: actions/checkout@v4
 
+      - name: إعداد Python وأيقونات الهوية
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet cairosvg pillow
+
       - name: تجهيز GitHub Pages
         uses: actions/configure-pages@v5
         with:
@@ -39,7 +44,33 @@ jobs:
           test -f public/js/admin.js
           test -f public/js/templates-index.js
           test -f public/manifest.webmanifest
-          echo "Deployment source: CYBER PRO DZ 2.1.6 FINAL"
+          mkdir -p public/assets/icons
+          cp assets/cyber-pro-dz-shield.svg public/assets/icons/cyber-pro-dz-shield.svg
+          python3 - <<'PY'
+          import cairosvg, json
+          from pathlib import Path
+          root = Path("public")
+          svg = Path("assets/cyber-pro-dz-shield.svg")
+          for size in (192, 512):
+              cairosvg.svg2png(url=str(svg), write_to=str(root / f"assets/icons/icon-{size}.png"), output_width=size, output_height=size)
+          manifest_path = root / "manifest.webmanifest"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          icons = manifest.get("icons", [])
+          icons = [i for i in icons if i.get("purpose") != "any" or i.get("src") not in ("assets/icons/icon-192.png", "assets/icons/icon-512.png")]
+          icons.extend([
+              {"src":"assets/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+              {"src":"assets/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+          ])
+          manifest["icons"] = icons
+          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          index_path = root / "index.html"
+          html = index_path.read_text(encoding="utf-8")
+          marker = '<link rel="icon" type="image/svg+xml" href="assets/icons/cyber-pro-dz-shield.svg">'
+          if marker not in html:
+              html = html.replace("</head>", marker + "\\n</head>")
+          index_path.write_text(html, encoding="utf-8")
+          PY
+          echo "Deployment source: CYBER PRO DZ 2.1.6 FINAL with shield identity"
 
       - name: رفع ملفات التطبيق
         uses: actions/upload-pages-artifact@v3
